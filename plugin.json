@@ -4,7 +4,7 @@
   "kind": "cli",
   "name": "OpenCV template matching",
   "description": "OpenCV template matching on local screenshots.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "command": "vilox-opencv",
   "entrypoint": "launch",
   "commands": [

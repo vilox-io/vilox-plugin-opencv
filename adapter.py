@@ -88,7 +88,11 @@ def infer(request):
     matches = []
     if boxes:
         # OpenCV's NMS requires positive scores and a strict minimum.
-        keep = cv2.dnn.NMSBoxes(boxes, [s + 2 for s in scores], 0, overlap)
+        # Vilox suppresses positive IoU >= threshold. OpenCV keeps equality
+        # and computes overlap as one minus a float32 Jaccard distance.
+        boundary = np.float32(1) - np.float32(1 - overlap)
+        cutoff = float(np.nextafter(boundary, np.float32(0)))
+        keep = cv2.dnn.NMSBoxes(boxes, [s + 2 for s in scores], 0, cutoff)
         for i in keep[:limit]:
             x, y, w, h = boxes[i]
             matches.append({"bounds": dict(x=x, y=y, width=w, height=h),
