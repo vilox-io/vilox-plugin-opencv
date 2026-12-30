@@ -1,8 +1,8 @@
 # Vilox OpenCV
 
-An offline vision.template v1 provider. Matching uses OpenCV TM_CCOEFF_NORMED, optional alpha masks, scales and non-maximum suppression. Results use full-image pixel coordinates. The minimum score defaults to 0.7, IoU threshold to 0.3 and maximum results to 10.
+An offline vision.template v1 provider. Matching uses OpenCV TM_CCOEFF_NORMED, optional alpha masks, scales and non-maximum suppression. Results use full-image pixel coordinates. A constant search region returns no matches. For a single result, the provider selects the maximum response per scale before comparing scales. The minimum score defaults to 0.7, IoU threshold to 0.3 and maximum results to 10.
 
-Use a relocatable Python runtime and a matching private site directory. The Darwin arm64 lock file targets CPython 3.9. Other ABI combinations require a separate dependency lock. Each ZIP carries the runtime and dependencies.
+Use a relocatable Python runtime and a matching private site directory. The 0.1.1 Darwin arm64 build uses requirements-darwin-arm64-cp312.txt and CPython 3.12. Other ABI combinations require a separate dependency lock. Each ZIP carries the runtime and dependencies.
 
 ```sh
 python3 sdk/plugin/python/package.py ../vilox-plugin-opencv ./out --site ./locked-site --runtime ./python-runtime

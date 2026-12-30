@@ -49,6 +49,8 @@ def infer(request):
         if template.shape[2] == 4:
             alpha = template[:, :, 3].astype(np.float32) / 255
         template = cv2.cvtColor(template, cv2.COLOR_BGR2GRAY)
+    if not image.size or not np.ptp(image):
+        return {"matches": []}
     boxes, scores, factors = [], [], []
     seen = set()
     for scale in scales:
@@ -64,6 +66,20 @@ def infer(request):
         response = cv2.matchTemplate(image, target, cv2.TM_CCOEFF_NORMED, mask=mask)
         response[~np.isfinite(response)] = -2
         np.minimum(response, 1, out=response)
+        if threshold <= 0 or mask is not None:
+            # Constant windows have undefined normalized correlation. OpenCV
+            # may report zero or a finite rounding artifact for these windows.
+            kernel = np.ones((h, w), np.uint8)
+            high = cv2.dilate(image, kernel, anchor=(0, 0))
+            low = cv2.erode(image, kernel, anchor=(0, 0))
+            response[(high == low)[:response.shape[0], :response.shape[1]]] = -2
+        if limit == 1:
+            _, score, _, (x, y) = cv2.minMaxLoc(response)
+            if score >= threshold:
+                boxes.append([x + left, y + top, w, h])
+                scores.append(score)
+                factors.append(scale)
+            continue
         peaks = (response >= threshold) & (response == cv2.dilate(response, np.ones((3, 3), np.uint8)))
         for y, x in zip(*np.nonzero(peaks)):
             boxes.append([int(x) + left, int(y) + top, w, h])
