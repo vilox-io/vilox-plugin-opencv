@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "id": "vilox-opencv",
+  "kind": "cli",
+  "name": "OpenCV template matching",
+  "description": "OpenCV template matching on local screenshots.",
+  "version": "0.1.0",
+  "command": "vilox-opencv",
+  "entrypoint": "launch",
+  "commands": [
+    {
+      "name": "check",
+      "description": "Validate local dependencies"
+    },
+    {
+      "name": "infer",
+      "description": "OpenCV template matching",
+      "stdio": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "vision.template",
+      "name": "OpenCV template matching",
+      "command": "infer",
+      "effect": "read",
+      "provides": {
+        "id": "vision.template",
+        "version": 1
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "screenshot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceId": {
+            "type": "string"
+          },
+          "observationId": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "matchRange": {
+            "type": "boolean"
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1
+          },
+          "options": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "screenshot",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
